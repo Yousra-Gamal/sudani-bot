@@ -168,6 +168,12 @@ font-family: inherit;
   font-size: 14px;
   opacity: 0.7;
 }
+.rate .copy-btn {
+  display: grid;
+  place-items: center;
+  padding: 4px 8px;
+  color: var(--blue);
+}
 @media (max-width: 640px) {
   :root { --gap: 16px; --frame-w: 10px; }
   .hero-title { flex-direction: column; text-align: center; }
