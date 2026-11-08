@@ -1,9 +1,9 @@
 :root {
   --blue: #1a1ad6;
-  --frame: #3366cc;
+  --frame: #1a1ad6;
   --placeholder: #6b72c9;
-  --gap: 32px;          /* المسافة الموحدة من حواف الكرت */
-  --frame-w: 16px;      /* سمك الإطار الأزرق */
+  --gap: 32px;
+  --frame-w: 16px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -97,11 +97,18 @@ body { background: var(--frame); color: #1c1c3a; }
 
 .note { margin-top: 12px; font-size: 12px; color: #666a8f; text-align: center; line-height: 1.7; }
 
-.chat { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 0 var(--gap) var(--gap);
+}
+
 .messages {
   flex: 1;
   width: 100%;
-  max-width: 700px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -109,7 +116,11 @@ body { background: var(--frame); color: #1c1c3a; }
   padding: 16px 0;
 }
 
-.msg { display: flex; flex-direction: column; max-width: 80%; }
+.msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
 .msg.user { align-self: flex-start; }
 .msg.bot { align-self: flex-end; }
 
