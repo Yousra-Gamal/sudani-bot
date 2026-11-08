@@ -81,12 +81,14 @@ export default function Home() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState<number | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef("");
+
   const getSid = () => {
     if (!sessionRef.current) sessionRef.current = newId();
     return sessionRef.current;
   };
-  const endRef = useRef<HTMLDivElement>(null);
 
   const scrollDown = () =>
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -125,6 +127,14 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function copy(i: number) {
+    try {
+      await navigator.clipboard.writeText(messages[i].text);
+      setCopied(i);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {}
   }
 
   async function rate(i: number, rating: "up" | "down") {
@@ -221,24 +231,31 @@ export default function Home() {
                       m.text
                     )}
                   </div>
-                  {m.role === "bot" && m.turn !== undefined && (
+                  {m.role === "bot" && (
                     <div className="rate">
-                      <button
-                        className={m.rating === "up" ? "on" : ""}
-                        onClick={() => rate(i, "up")}
-                        disabled={!!m.rating}
-                        aria-label="مفيد"
-                      >
-                        👍
+                      <button onClick={() => copy(i)} aria-label="نسخ الرد">
+                        {copied === i ? "تم النسخ ✓" : "نسخ"}
                       </button>
-                      <button
-                        className={m.rating === "down" ? "on" : ""}
-                        onClick={() => rate(i, "down")}
-                        disabled={!!m.rating}
-                        aria-label="غير مفيد"
-                      >
-                        👎
-                      </button>
+                      {m.turn !== undefined && (
+                        <>
+                          <button
+                            className={m.rating === "up" ? "on" : ""}
+                            onClick={() => rate(i, "up")}
+                            disabled={!!m.rating}
+                            aria-label="مفيد"
+                          >
+                            👍
+                          </button>
+                          <button
+                            className={m.rating === "down" ? "on" : ""}
+                            onClick={() => rate(i, "down")}
+                            disabled={!!m.rating}
+                            aria-label="غير مفيد"
+                          >
+                            👎
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
