@@ -20,9 +20,9 @@ export async function POST(req: Request) {
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     return NextResponse.json({ reply: data.reply, turn: data.turn });
-  } catch {
+  } catch (e) {
     return NextResponse.json({
-      reply: "المساعد مشغول أو غير متاح حسي، جرب بعد شوية.",
+      reply: "خطأ: " + String(e) + " | URL=" + (process.env.BACKEND_URL ?? "غير موجود"),
     });
   }
 }
