@@ -25,7 +25,19 @@ export async function GET(req: Request) {
     );
 
     if (!res.ok) {
-      throw new Error(`Backend error: ${res.status}`);
+    const errorText = await res.text();
+
+    console.error("Backend status:", res.status);
+    console.error("Backend response:", errorText);
+
+    return NextResponse.json(
+        {
+        error: "Backend history request failed",
+        status: res.status,
+        details: errorText,
+        },
+        { status: res.status }
+    );
     }
 
     const data = await res.json();
