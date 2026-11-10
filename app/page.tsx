@@ -15,7 +15,7 @@ const QUICK = ["كيف أعرف رصيدي؟", "باقات الإنترنت", "�
 const CALL_CENTER = "120";
 const WHATSAPP = "0120120120"; // تأكدي من الأرقام من قاعدة بياناتكم
 
-const newId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const newId = () => crypto.randomUUID();
 
 function RobotIcon() {
   const c = "#1a1ad6";
@@ -82,11 +82,11 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef("");
 
   const getSid = () => {
-    if (!sessionRef.current) sessionRef.current = newId();
     return sessionRef.current;
   };
 
@@ -97,9 +97,55 @@ export default function Home() {
     scrollDown();
   }, [messages, loading]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function initializeChat() {
+      try {
+        let sid = localStorage.getItem("chat_session_id");
+
+        if (!sid) {
+          sid = newId();
+          localStorage.setItem("chat_session_id", sid);
+        }
+
+        sessionRef.current = sid;
+
+        const res = await fetch(
+          `/api/chat/history?sessionId=${encodeURIComponent(sid)}`,
+          { cache: "no-store" }
+        );
+
+        if (!res.ok) {
+          throw new Error("Failed to load history");
+        }
+
+        const data = await res.json();
+
+        if (!cancelled) {
+          setMessages(data.messages ?? []);
+        }
+
+      } catch (error) {
+        console.error("Chat initialization error:", error);
+
+      } finally {
+        if (!cancelled) {
+          setReady(true);
+        }
+      }
+    }
+
+    initializeChat();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  
   async function send(text: string) {
     const q = text.trim();
-    if (!q || loading) return;
+    if (!q || loading || !ready) return;
     setMessages((m) => [...m, { role: "user", text: q }]);
     setInput("");
     setLoading(true);
@@ -151,9 +197,14 @@ export default function Home() {
   }
 
   function newChat() {
+    const sid = newId();
+
+    sessionRef.current = sid;
+    localStorage.setItem("chat_session_id", sid);
+
     setMessages([]);
     setInput("");
-    sessionRef.current = newId();
+    setReady(true);
   }
 
   const composer = (
@@ -172,7 +223,7 @@ export default function Home() {
           aria-label="اكتب سؤالك"
           maxLength={500}
         />
-        <button type="submit" disabled={loading || !input.trim()} aria-label="إرسال">
+        <button type="submit" disabled={loading ||  !ready ||!input.trim()} aria-label="إرسال">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M12 20V5M5 12l7-7 7 7" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -181,7 +232,7 @@ export default function Home() {
 
       <div className="quick">
         {QUICK.map((q) => (
-          <button key={q} onClick={() => send(q)} disabled={loading}>
+          <button key={q} onClick={() => send(q)} disabled={loading || !ready}>
             {q}
           </button>
         ))}
