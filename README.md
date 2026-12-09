@@ -7,8 +7,7 @@ Graduation project, Faculty of Mathematical Sciences and Informatics, University
 ## Screenshots
 
 ![Chat home screen](screenshots/home.png)
-![Answering a question about packages](screenshots/packages.png)
-![Follow-up question](screenshots/follow-up.png)
+![Answering a question](screenshots/question.png)
 
 ## Live demo availability
 
