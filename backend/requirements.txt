@@ -1,0 +1,15 @@
+# Core
+torch
+numpy
+pandas
+# Retrieval
+sentence-transformers
+faiss-cpu
+rank_bm25
+# Language model
+transformers>=4.51.0
+peft
+accelerate
+bitsandbytes
+# Tests
+pytest
